@@ -13,6 +13,8 @@ Includes a working example: one photo → MiniMax H3 image-to-video (with audio)
 | `check_env.py` | 相容性檢查：這台電腦能不能遙控 Colab 借卡 |
 | `colab_login.py` | 兩段式登入 Colab 命令列：先印登入網址，在手機開完把授權碼貼回來即可（電腦不用開瀏覽器） |
 | `grab_gpu.sh` | 大卡借不到時用搶的：每輪同時要 4 張，拿到一張就留住、其餘還掉 |
+| `cleanup.py` | 搶到的機器要接跑第二支前先清場：停掉 ComfyUI、刪掉資料夾，並確認真的刪了 |
+| `tests/test_cleanup_remote.py` | 在 Colab CPU 機器上對照新舊清場寫法（`colab run tests/test_cleanup_remote.py`）；`build_test.py` 是產生它的程式，裡面的路徑是我們本機的，要自己改 |
 | `g4_probe.py` | 測試配到的顯卡：型號、記憶體、PyTorch 支不支援、bf16 矩陣乘法速度 |
 | `film/build_remote_job.py` | 把起始照片、畫面描述、ComfyUI 流程打包成一支 `remote_job.py` |
 | `film/remote_job_template.py` | 在 Colab 機器上跑的本體：裝 ComfyUI、從 Hugging Face 下載模型、依序生成／放大／補幀、上傳雲端硬碟 |
@@ -120,7 +122,7 @@ colab stop -s mygrab-2             # 用完一定還
 臉部特寫五個時間點並排看，五官、表情、膚色一樣，看不出哪邊比較好。結論不變：預設用 int8。
 仍然只有一個隨機種子、一張臉，換種子或換人不保證一樣。
 
-**同一台機器接跑第二支的坑**：清場指令寫 `pkill -f 'main.py --listen'` 會配到執行這行指令的 shell 自己，把自己殺掉，後面刪資料夾那步沒跑，下一支 `git clone` 撞名失敗（回 128）。要寫成 `pkill -f 'main[.]py --listen'`，清完再確認資料夾真的不見了，不要只查程式在不在。⚠️ 這個原因是看現象推出來的，本機沒有 pkill 無法重現。
+**同一台機器接跑第二支的坑**：清場指令寫 `pkill -f 'main.py --listen'` 會配到執行這行指令的 shell 自己，把自己殺掉，後面刪資料夾那步沒跑，下一支 `git clone` 撞名失敗（回 128）。要寫成 `pkill -f 'main[.]py --listen'`，清完再確認資料夾真的不見了，不要只查程式在不在。2026-12-03 在 Colab CPU 機器上實測（`tests/test_cleanup_remote.py`，假的 ComfyUI 伺服器＋資料夾）：舊寫法照樣印「清乾淨了」，但資料夾還在，下一步 `git clone` 回 128；新寫法資料夾刪掉、`git clone` 回 0。CPU 機器沒扣到運算單元。
 
 ## 踩過的坑
 
